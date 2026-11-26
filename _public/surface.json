@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "feedback",
+      "component": "Feedback",
+      "title": "Feedback geben",
+      "link_param": {
+        "name": "veranstaltung",
+        "entity": "veranstaltungen",
+        "label_field": "titel"
+      },
+      "endpoints": [
+        {
+          "entity": "interaktionen",
+          "op": "list",
+          "fields": [
+            "frage",
+            "erlaeuterung",
+            "veranstaltung"
+          ],
+          "scope": "r.v_aktiv == True",
+          "scope_description": "zeigt nur Interaktionen mit aktuell aktiv = ja",
+          "max_records": 100
+        },
+        {
+          "entity": "veranstaltungen",
+          "op": "list",
+          "fields": [
+            "titel"
+          ],
+          "max_records": 500
+        },
+        {
+          "entity": "feedbacks",
+          "op": "create",
+          "fields": [
+            "interaktion",
+            "feedback_text",
+            "kuerzel",
+            "feedback_kennung"
+          ],
+          "key_field": "feedback_kennung"
+        }
+      ]
+    },
+    {
+      "slug": "abschlussbewertung",
+      "component": "Abschlussbewertung",
+      "title": "Abschlussbewertung",
+      "link_param": {
+        "name": "veranstaltung",
+        "entity": "veranstaltungen",
+        "label_field": "titel"
+      },
+      "door_per_record": true,
+      "endpoints": [
+        {
+          "entity": "veranstaltungen",
+          "op": "list",
+          "fields": [
+            "titel",
+            "datum",
+            "ort"
+          ],
+          "max_records": 100
+        },
+        {
+          "entity": "abschlussbewertungen",
+          "op": "create",
+          "fields": [
+            "veranstaltung",
+            "kuerzel",
+            "besonders_toll",
+            "verbesserungen",
+            "referenzstatement",
+            "email",
+            "einwilligung"
+          ]
+        }
+      ]
+    }
+  ]
+}

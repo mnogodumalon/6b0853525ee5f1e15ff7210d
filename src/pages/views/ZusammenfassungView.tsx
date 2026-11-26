@@ -23,7 +23,7 @@ export default function ZusammenfassungView() {
   const sources = [interaktionen, feedbacks, zusammenfassungen];
   const loaded = sources.every(x => !x.loading);
 
-  const compose = (): string | null => {
+  const parts = (): string[] | null => {
     if (!loaded || !interaktion) return null;
     const lines = feedbacks.records
       .filter(f => extractRecordId(f.fields.interaktion) === interaktion.record_id)
@@ -31,9 +31,13 @@ export default function ZusammenfassungView() {
       .sort((a, b) => a.createdat.localeCompare(b.createdat))
       .map(f => `${f.fields.kuerzel ?? '?'}: ${(f.fields.feedback_text ?? '').trim()}`);
     return [interaktion.fields.vorprompt?.trim(), ...lines, interaktion.fields.endprompt?.trim()]
-      .filter((p): p is string => !!p)
-      .join('\n\n');
+      .filter((p): p is string => !!p);
   };
+  const compose = (): string | null => parts()?.join('\n\n') ?? null;
+  // a stored text that holds none of its sources was never composed (a placeholder) — the editor merges it once
+  const stored = String((edit?.fields as Record<string, unknown> | undefined)?.['zusammenfassung_text'] ?? '');
+  const sourceParts = parts();
+  const neverComposed = !!sourceParts && sourceParts.length > 0 && !sourceParts.some(p => stored.includes(p));
 
   return (
     <main className="min-h-dvh space-y-6 bg-background p-8 text-foreground">
@@ -58,7 +62,7 @@ export default function ZusammenfassungView() {
             field="zusammenfassung_text"
             recordId={edit.record_id}
             minHeight="35vh"
-            value={String((edit.fields as Record<string, unknown>)['zusammenfassung_text'] ?? '')}
+            value={neverComposed ? '' : stored}
             save={async text => {
               await LivingAppsService.updateZusammenfassungenEntry(edit.record_id, { zusammenfassung_text: text });
               zusammenfassungen.apply(edit.record_id, { zusammenfassung_text: text });
