@@ -1,0 +1,33 @@
+{
+  "pages": {
+    "en": {
+      "Abschlussbewertungen": "Final ratings",
+      "Aktiv": "Active",
+      "Aktiv setzen": "Set active",
+      "Aktivieren": "Activate",
+      "Alle Zusammenfassungen haben eine KI-Antwort.": "All summaries have an AI response.",
+      "Antwort der KI einfügen": "Insert AI response",
+      "Antwort fehlt": "Response missing",
+      "Bearbeiten": "Edit",
+      "Bei „{0}“ gibt es noch keine Interaktion — bereite die erste vor.": "\"{0}\" has no interaction yet — prepare the first one.",
+      "Bei „{0}“ ist noch nichts aktiv — starte mit „{1}“.": "At \"{0}\" nothing is active yet — start with \"{1}\".",
+      "Bei „{0}“ läuft gerade: {1} — {2} bisher.": "At \"{0}\" currently running: {1} — {2} so far.",
+      "Feedbacks aktive Interaktion": "Feedback active interaction",
+      "Interaktionen in Reihenfolge": "Interactions in order",
+      "KI-Antwort fehlt": "AI response missing",
+      "Lege deine erste Veranstaltung an, dann kannst du Interaktionen vorbereiten.": "Create your first event, then you can prepare interactions.",
+      "Mit Einwilligung": "With consent",
+      "Neue Interaktion": "New interaction",
+      "Neue Veranstaltung": "New event",
+      "Noch keine Abschlussbewertung — zeig den QR-Code am Ende des Abends.": "No final rating yet — show the QR code at the end of the evening.",
+      "Noch keine Interaktion für diese Veranstaltung.": "No interaction for this event yet.",
+      "QR-Code für die Abschlussbewertung": "QR code for the final rating",
+      "QR-Code zeigen": "Show QR code",
+      "Zusammenfassen": "Summarize",
+      "Zusammenfassung vom": "Summary from",
+      "Öffnen": "Open",
+      "„{0}“ ist jetzt aktiv": "\"{0}\" is now active"
+    }
+  },
+  "v": 1
+}

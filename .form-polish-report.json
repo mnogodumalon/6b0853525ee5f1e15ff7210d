@@ -1,0 +1,38 @@
+{
+  "entities": {
+    "Veranstaltungen": {
+      "placeholders_set": 4,
+      "defaults_keys": [
+        "datum"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da es nur ein Datum und Textfelder ohne numerische Berechnung gibt."
+    },
+    "Interaktionen": {
+      "placeholders_set": 6,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formel, da es nur Stammdaten und Texte ohne numerische Berechnungskette gibt."
+    },
+    "Feedbacks": {
+      "placeholders_set": 4,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da das Formular nur Text- und Verknüpfungsfelder ohne Datums- oder Zahlenkette enthält und Reihenfolge allein keine sinnvolle Berechnung ergibt."
+    },
+    "Zusammenfassungen": {
+      "placeholders_set": 4,
+      "defaults_keys": [
+        "erstellt_am"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da nur Text- und Datumsfelder vorliegen und die Reihenfolge der Interaktion keine sinnvolle Berechnung ergibt."
+    },
+    "Abschlussbewertungen": {
+      "placeholders_set": 6,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Keine Formeln, da das Formular nur Freitext, Auswahl und Einwilligung enthält und keine numerischen Felder oder Datumspaare."
+    }
+  }
+}

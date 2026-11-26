@@ -1,0 +1,36 @@
+{
+  "VeranstaltungenDialog.tsx": {
+    "titel": "z. B. Denkraum Auftaktabend",
+    "datum": "Wann findet es statt?",
+    "ort": "z. B. Berlin, Studio 2",
+    "beschreibung": "Worum geht es bei der Veranstaltung?"
+  },
+  "InteraktionenDialog.tsx": {
+    "veranstaltung": "Welche Veranstaltung?",
+    "reihenfolge": "z. B. 1",
+    "frage": "Was soll die KI beantworten?",
+    "erlaeuterung": "Hintergrund zur Frage",
+    "vorprompt": "Anweisung vor der Frage",
+    "endprompt": "Anweisung nach der Antwort"
+  },
+  "FeedbacksDialog.tsx": {
+    "interaktion": "Zu welcher Interaktion?",
+    "feedback_text": "Was ist dir aufgefallen?",
+    "kuerzel": "z. B. MK",
+    "feedback_kennung": "z. B. FB-2026-001"
+  },
+  "ZusammenfassungenDialog.tsx": {
+    "interaktion": "Welche Interaktion?",
+    "zusammenfassung_text": "Worum ging es im Kern?",
+    "ki_antwort": "Was hat die KI geantwortet?",
+    "erstellt_am": "Wann wurde sie erstellt?"
+  },
+  "AbschlussbewertungenDialog.tsx": {
+    "veranstaltung": "Welche Veranstaltung?",
+    "kuerzel": "z. B. MK-0412",
+    "besonders_toll": "Was hat dir gefallen?",
+    "verbesserungen": "Was würdest du ändern?",
+    "referenzstatement": "Dein Statement für Dritte",
+    "email": "z. B. name@beispiel.de"
+  }
+}

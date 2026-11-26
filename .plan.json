@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Du moderierst Veranstaltungen und lässt die Teilnehmenden gemeinsam mit KI denken. Du bereitest je Veranstaltung Interaktionen in fester Reihenfolge vor, jede mit Frage, optionaler Erläuterung, Vorprompt und Endprompt. Ein Klick setzt eine Interaktion aktiv, es ist immer genau eine aktiv, und der QR-Code zum Feedback-Formular öffnet bildschirmfüllend in einem eigenen Tab. Teilnehmende geben ohne Anmeldung beliebig viele Feedbacks mit einem fünfstelligen Kürzel, das ihr Handy still vergibt und sich merkt. Ein Klick auf Zusammenfassen führt Vorprompt, Feedbacks mit Kürzel und Endprompt in ein editierbares Textfeld zusammen und öffnet es bildschirmfüllend; die Antwort des Chatbots fügst du später ein. Am Ende geben Teilnehmende eine Abschlussbewertung mit Referenzstatement und freiwillig E-Mail samt Einwilligung ab.",
+    "outside_users": [
+      {
+        "who": "Teilnehmende",
+        "does": "geben Feedback zur gerade aktiven Interaktion, beliebig oft, mit stillem Kürzel"
+      },
+      {
+        "who": "Teilnehmende",
+        "does": "geben am Ende eine Abschlussbewertung mit Referenzstatement ab, E-Mail freiwillig mit Einwilligung"
+      }
+    ],
+    "roles": [
+      "Moderator"
+    ],
+    "main_tasks": [
+      "Interaktionen vorbereiten und aktiv setzen",
+      "QR-Code zum Feedback anzeigen",
+      "Feedbacks zusammenfassen, Text bearbeiten und kopieren",
+      "KI-Antwort bei der Zusammenfassung speichern",
+      "Abschlussbewertungen auswerten"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Moderator",
+        "role": "administrator",
+        "apps": [
+          "veranstaltungen",
+          "interaktionen",
+          "feedbacks",
+          "zusammenfassungen",
+          "abschlussbewertungen"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "interaktion-aktivieren",
+      "label": {
+        "de": "Interaktion aktivieren",
+        "en": "Activate interaction"
+      },
+      "description": "Der Moderator setzt eine vorbereitete Interaktion einer Veranstaltung aktiv; danach öffnet sich der QR-Code zum Feedback bildschirmfüllend in einem eigenen Tab.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "interaktionen",
+          "op": "update",
+          "when": "always",
+          "fields": {},
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `interaktion-aktivieren` — Interaktion aktivieren\nDer Moderator setzt eine vorbereitete Interaktion einer Veranstaltung aktiv; danach öffnet sich der QR-Code zum Feedback bildschirmfüllend in einem eigenen Tab.\n\n## Your hook — import it, never rebuild what it owns\n`import { useInteraktionAktivierenFlow } from '@/lib/journey/flows/InteraktionAktivieren';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `interaktionen`: `{...flow.picks.interaktionen.select} {...flow.pick('interaktionen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Veranstaltung wählen\n2. Eine noch nicht aktive Interaktion der Veranstaltung wählen\n3. Aktivieren und den QR-Code im eigenen Tab öffnen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `interaktionen`:\n\n## Reads\n- `interaktionen` columns veranstaltung, reihenfolge, frage, erlaeuterung, aktiv\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Aktivierung zurücknehmen“ sets aktiv=false\n- shows: `interaktionen.frage`, `interaktionen.aktiv`\n- next flows to offer: `interaktion-zusammenfassen`\n\n## Never write these — another flow or a tool owns them\n- `zusammenfassungen.interaktion` (owner: intent `interaktion-zusammenfassen`)\n- `zusammenfassungen.zusammenfassung_text` (owner: intent `interaktion-zusammenfassen`)\n- `zusammenfassungen.erstellt_am` (owner: intent `interaktion-zusammenfassen`)\n- `interaktionen.aktiv` (owner: tool `andere-interaktionen-abschalten`)\n"
+    },
+    {
+      "slug": "interaktion-zusammenfassen",
+      "label": {
+        "de": "Feedbacks zusammenfassen",
+        "en": "Summarise feedback"
+      },
+      "description": "Der Moderator wählt eine Interaktion, alle ihre Feedbacks werden mit Vorprompt und Endprompt in ein Textfeld zusammengeführt, das bildschirmfüllend in einem eigenen Tab öffnet. Das Zusammenfassen kann beliebig oft wiederholt werden.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "zusammenfassungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "interaktion": "picked",
+            "zusammenfassung_text": "derived:computed:Vorprompt der gewählten Interaktion, dann alle ihre Feedbacks in der Reihenfolge des Eingangs je als Zeile mit Kürzel und Text, zuletzt der Endprompt",
+            "erstellt_am": "derived:now"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `interaktion-zusammenfassen` — Feedbacks zusammenfassen\nDer Moderator wählt eine Interaktion, alle ihre Feedbacks werden mit Vorprompt und Endprompt in ein Textfeld zusammengeführt, das bildschirmfüllend in einem eigenen Tab öffnet. Das Zusammenfassen kann beliebig oft wiederholt werden.\n\n## Your hook — import it, never rebuild what it owns\n`import { useInteraktionZusammenfassenFlow } from '@/lib/journey/flows/InteraktionZusammenfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: interaktion), `initial`, `messages`, and `compute` — REQUIRED, the plan leaves these rules to you: zusammenfassung_text. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Interaktion wählen\n2. Vorprompt, Feedbacks mit Kürzel und Endprompt zu einem Text zusammenführen\n3. Zusammenfassung speichern und bildschirmfüllend im eigenen Tab öffnen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `zusammenfassungen`:\n    - `interaktion`: from the record the user picks in this flow\n    - `zusammenfassung_text`: derived (computed)\n    - `erstellt_am`: derived: now() — set it in the plan step, never ask\n\n## Reads\n- `interaktionen` columns veranstaltung, reihenfolge, frage, erlaeuterung, vorprompt, endprompt\n- `feedbacks` columns interaktion, feedback_text, kuerzel\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `interaktion` picks `interaktionen`, but the plan calls 'aktiv' its status field: pass `where: { interaktion: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- shows: `zusammenfassungen.zusammenfassung_text`, `zusammenfassungen.erstellt_am`\n- next flows to offer: `interaktion-aktivieren`\n\n## Never write these — another flow or a tool owns them\n- `interaktionen.aktiv` (owner: tool `andere-interaktionen-abschalten`)\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "feedback",
+      "purpose": "Teilnehmende scannen den QR-Code und sehen ohne Anmeldung nur die gerade aktive Interaktion mit Frage und Erläuterung. Sie geben beliebig viele Feedbacks ab. Das Handy vergibt beim ersten Feedback still ein fünfstelliges Kürzel, merkt es sich für den Abend, hinterlegt es bei jedem Feedback und zeigt es nach dem Absenden. Jedes Feedback trägt eine eigene Kennung, damit keines doppelt ankommt.",
+      "publish": true,
+      "lists": [
+        {
+          "entity": "interaktionen",
+          "columns": [
+            "frage",
+            "erlaeuterung",
+            "veranstaltung"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "aktiv",
+                "op": "eq",
+                "value": "true"
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "veranstaltungen",
+          "columns": [
+            "titel"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "feedbacks",
+          "fields": {
+            "interaktion": "picked",
+            "feedback_text": "user",
+            "kuerzel": "derived:device:fünf Zeichen aus Buchstaben und Ziffern ohne 0/O/1/I, beim ersten Feedback des Handys erzeugt und für den ganzen Abend gemerkt",
+            "feedback_kennung": "derived:record_key"
+          },
+          "fixed": {}
+        }
+      ],
+      "visitor_fields": [
+        "feedbacks.kuerzel"
+      ],
+      "page_sets": [
+        "feedbacks.interaktion"
+      ],
+      "record_key": {
+        "feedbacks": "feedback_kennung"
+      },
+      "editable": {
+        "feedbacks": [
+          "feedback_text"
+        ]
+      },
+      "edit_own": false,
+      "link_param": {
+        "name": "veranstaltung",
+        "entity": "veranstaltungen",
+        "label_field": "titel"
+      },
+      "door_per_record": null,
+      "vote": null,
+      "brief": "# Public page `feedback`\nTeilnehmende scannen den QR-Code und sehen ohne Anmeldung nur die gerade aktive Interaktion mit Frage und Erläuterung. Sie geben beliebig viele Feedbacks ab. Das Handy vergibt beim ersten Feedback still ein fünfstelliges Kürzel, merkt es sich für den Abend, hinterlegt es bei jedem Feedback und zeigt es nach dem Absenden. Jedes Feedback trägt eine eigene Kennung, damit keines doppelt ankommt.\n\n## Lists (declare exactly these in the surface)\n- `interaktionen`: columns `frage`, `erlaeuterung`, `veranstaltung`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"aktiv\", \"op\": \"eq\", \"value\": \"true\"}]}\n- `veranstaltungen`: columns `titel`\n\n## Creates (declare exactly these in the surface)\n- `feedbacks`: visitor fields `interaktion`, `feedback_text`\n  - `feedback_kennung` is the SUBMISSION's secret key (`derived:record_key`): `newRecordKey()` from `@/lib/journey` ONCE per send (a `useRef`), the SAME value in every record of that send, in the endpoint's `fields` and declared as its `\"key_field\": \"feedback_kennung\"` — no control, never rendered, never in a list's fields, never in a table (the grant never answers it). After the success: `rememberSubmission('feedbacks', ids, key)` (`@/lib/journey`; `own.adopt(ids, key)` when you use `useOwnSubmission`). Never `useVisitorKey()` for it.\n  - `kuerzel` takes the DEVICE's key and ONLY from `useVisitorKey()` (`@/lib/journey`) — one key per browser, kept in its storage, no control (J-4). The SAME code on every public page of this dashboard: never pass a `name` option, never your own localStorage key or generator (A9, Bau 13: two stores gave one visitor two codes)\n\n- The ACTIVE one is a yes/no (`interaktionen.aktiv`), not a pointer: check `(await freshFlag(port, '<entity>', <the id on screen>, '<flag>')) === true` and the same parent with `freshRef(…, '<its reference>')`; freshRef on a yes/no never returns an id and refuses every send (EF-31).\n## Read the pointer fresh when sending\n- `feedbacks.interaktion` must be what `interaktionen.aktiv` points at WHEN the visitor sends. The page keeps SHOWING the live pointer — `useLiveList(port, 'interaktionen', { intervalMs: 20000 })` stays (never faster: each public read costs a challenge, a room of phones behind one network draws 429), poll only `interaktionen` and read the pointed-at record when the pointer changes; the shown question follows within one poll; never freeze the value loaded first (EF-16: an open form stayed on round 1 for 40 s). The send checks ADDITIONALLY, inside the submit so offline and resend work (EF-22): `useJourneySubmit(port, plan, { draftKey, check: async () => (await freshRef(port, 'interaktionen', <the interaktionen id>, 'aktiv')) === <the id on screen> ? null : 'Inzwischen ist eine andere Frage dran.' })` — never call freshRef before `run()` in the page.\n\n## Only the linked record's children\n- `interaktionen`: keep ONLY the rows whose reference to `veranstaltungen` is the id from `?veranstaltung=` (`fieldRef(r, '<its reference field>') === linkedId`, the field is in the list's columns) — never `records[0]` of all (EF-27: the first ACTIVE interaction app-wide was another event's). The send-time check compares the same: the pointer AND the linked record.\n\n## Link parameter (declare exactly this in the surface)\n- `link_param: { name: 'veranstaltung', entity: 'veranstaltungen', label_field: 'titel' }` — the page opens as `#/public/feedback?veranstaltung=<id>` and reads THAT `veranstaltungen` record from its list endpoint; without the parameter it shows a short notice (never a list to pick from — the owner hands out one link per record).\n\n## The same visitor's other pages — link on from the success state\n- `#/public/abschlussbewertung?veranstaltung=<the same id>` — Am Ende des Abends beschreiben Teilnehmende, was besonders toll war und was verbessert werden kann, und formulieren möglichst ein Referenzstatement. Die E-Mail-Adresse ist freiwillig und nur mit Einwilligung; sie wird mit dem Kürzel des Handys verknüpft. Die Seite gehört zu einer Veranstaltung, der Moderator verteilt den Link je Veranstaltung.: after a successful send, offer it as a plain link (SuccessStep `actions`, or a link under the thank-you text) — never a dead end\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+    },
+    {
+      "slug": "abschlussbewertung",
+      "purpose": "Am Ende des Abends beschreiben Teilnehmende, was besonders toll war und was verbessert werden kann, und formulieren möglichst ein Referenzstatement. Die E-Mail-Adresse ist freiwillig und nur mit Einwilligung; sie wird mit dem Kürzel des Handys verknüpft. Die Seite gehört zu einer Veranstaltung, der Moderator verteilt den Link je Veranstaltung.",
+      "publish": true,
+      "lists": [
+        {
+          "entity": "veranstaltungen",
+          "columns": [
+            "titel",
+            "datum",
+            "ort"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "abschlussbewertungen",
+          "fields": {
+            "veranstaltung": "picked",
+            "kuerzel": "derived:device:das bereits gemerkte fünfstellige Kürzel dieses Handys aus dem Feedback, sonst ein neues aus Buchstaben und Ziffern ohne 0/O/1/I",
+            "besonders_toll": "user",
+            "verbesserungen": "user",
+            "referenzstatement": "user",
+            "email": "user",
+            "einwilligung": "user"
+          },
+          "fixed": {}
+        }
+      ],
+      "visitor_fields": [
+        "abschlussbewertungen.kuerzel"
+      ],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": {
+        "name": "veranstaltung",
+        "entity": "veranstaltungen",
+        "label_field": "titel"
+      },
+      "door_per_record": {
+        "entity": "veranstaltungen",
+        "param": "tor",
+        "link_param": "veranstaltung",
+        "refs": {
+          "abschlussbewertungen": "veranstaltung"
+        }
+      },
+      "vote": null,
+      "brief": "# Public page `abschlussbewertung`\nAm Ende des Abends beschreiben Teilnehmende, was besonders toll war und was verbessert werden kann, und formulieren möglichst ein Referenzstatement. Die E-Mail-Adresse ist freiwillig und nur mit Einwilligung; sie wird mit dem Kürzel des Handys verknüpft. Die Seite gehört zu einer Veranstaltung, der Moderator verteilt den Link je Veranstaltung.\n\n## Lists (declare exactly these in the surface)\n- `veranstaltungen`: columns `titel`, `datum`, `ort`\n\n## Creates (declare exactly these in the surface)\n- `abschlussbewertungen`: visitor fields `veranstaltung`, `besonders_toll`, `verbesserungen`, `referenzstatement`, `email`, `einwilligung`\n  - `kuerzel` takes the DEVICE's key and ONLY from `useVisitorKey()` (`@/lib/journey`) — one key per browser, kept in its storage, no control (J-4). The SAME code on every public page of this dashboard: never pass a `name` option, never your own localStorage key or generator (A9, Bau 13: two stores gave one visitor two codes)\n\n## A pair of doors per linked record (door_per_record, EF-51)\n- Every `veranstaltungen` record has its OWN read door and write door; the link the owner hands out is `#/public/abschlussbewertung?veranstaltung=<id>&tor=<read>.<write>`, and the client swaps the doors in by itself (`loadPublicPagesConfig('abschlussbewertung')` reads the address). Declare `\"door_per_record\": true` next to `link_param` in the surface. Nothing else changes in how you read and write.\n- The read door answers ONLY this record's children (`abschlussbewertungen`) and the linked `veranstaltungen` record itself — a client-side narrowing by the reference is harmless but not needed.\n- The write door PRESETS the reference to the `veranstaltungen` on every create: never put that field into a form, `values` or `link` (the platform answers 400 for a client that sends it); the layer drops it from the payload.\n- A link whose doors are gone (closed and renewed, deleted) answers 404: say „Dieser Link ist nicht mehr gültig. Bitte den aktuellen Link oder QR-Code verwenden.“ — never the empty state. When the `veranstaltungen` is closed, the write door is off: the page shows the result view (your status check) and sends nothing.\n- The doors' ids live in the link alone (`tor=`): never a field, never text on the page.\n\n## Link parameter (declare exactly this in the surface)\n- `link_param: { name: 'veranstaltung', entity: 'veranstaltungen', label_field: 'titel' }` — the page opens as `#/public/abschlussbewertung?veranstaltung=<id>` and reads THAT `veranstaltungen` record from its list endpoint; without the parameter it shows a short notice (never a list to pick from — the owner hands out one link per record).\n\n## The same visitor's other pages — link on from the success state\n- `#/public/feedback?veranstaltung=<the same id>` — Teilnehmende scannen den QR-Code und sehen ohne Anmeldung nur die gerade aktive Interaktion mit Frage und Erläuterung. Sie geben beliebig viele Feedbacks ab. Das Handy vergibt beim ersten Feedback still ein fünfstelliges Kürzel, merkt es sich für den Abend, hinterlegt es bei jedem Feedback und zeigt es nach dem Absenden. Jedes Feedback trägt eine eigene Kennung, damit keines doppelt ankommt.: after a successful send, offer it as a plain link (SuccessStep `actions`, or a link under the thank-you text) — never a dead end\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "andere-interaktionen-abschalten",
+      "purpose": "Läuft nach jeder Änderung einer Interaktion. Nur wenn sie aktiv ist, setzt es alle anderen Interaktionen derselben Veranstaltung auf nicht aktiv, damit immer genau eine aktiv bleibt."
+    },
+    {
+      "id": "feedback-duplikat-entfernen",
+      "purpose": "Läuft bei jedem neuen Feedback. Gibt es schon ein früheres Feedback mit derselben Kennung, Interaktion, demselben Text und Kürzel, wird das spätere gelöscht; das frühere bleibt."
+    },
+    {
+      "id": "email-ohne-einwilligung-leeren",
+      "purpose": "Läuft bei jeder neuen Abschlussbewertung. Fehlt die Einwilligung, wird die E-Mail-Adresse geleert, damit sie nicht gespeichert bleibt."
+    },
+    {
+      "id": "feedbacks-doppelt-verhindern",
+      "purpose": "Führt in feedbacks einen später angelegten Datensatz mit derselben „Eindeutige Kennung“ in den früheren zusammen (fehlende Werte übernehmen) und löscht dann den späteren — der frühere gilt"
+    },
+    {
+      "id": "abschlussbewertungen-einwilligung-pruefen",
+      "purpose": "Leert die E-Mail in abschlussbewertungen, wenn „Ich willige ein, dass meine E-Mail-Adresse mit meinem Kürzel gespeichert wird und ich eine persönliche Auswertung erhalte.“ nicht gesetzt ist (Datenschutz)"
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Alle Zusammenfassungen bleiben mit Antworten, Kürzel und Zuordnung gespeichert",
+      "feature": "list_page"
+    },
+    {
+      "wish": "Die Antwort der KI später bei der Interaktion einfügen",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Interaktionen vorbereiten und in Reihenfolge pflegen",
+      "feature": "record_form"
+    }
+  ],
+  "ownership": {
+    "zusammenfassungen": {
+      "interaktion": "intent:interaktion-zusammenfassen",
+      "zusammenfassung_text": "intent:interaktion-zusammenfassen",
+      "erstellt_am": "intent:interaktion-zusammenfassen"
+    },
+    "interaktionen": {
+      "aktiv": "tool:andere-interaktionen-abschalten"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Aktive Interaktion je Veranstaltung mit Klick auf Aktivieren und QR-Code bildschirmfüllend im eigenen Tab",
+      "Interaktionen in Reihenfolge je Veranstaltung mit Zahl der Feedbacks",
+      "Klick auf Zusammenfassen öffnet das Textfeld bildschirmfüllend in eigenem Tab mit Frage und Erläuterung darüber",
+      "Kopieren-Knopf für den Text und Feld für die KI-Antwort",
+      "Abschlussbewertungen je Veranstaltung"
+    ],
+    "hints": [
+      "Beim Aktivieren wird die zuvor aktive Interaktion der Veranstaltung abgeschaltet",
+      "Feedbacks werden live gelesen, nicht per Werkzeug geschrieben"
+    ],
+    "views": [
+      {
+        "route": "qr-code",
+        "label": {
+          "de": "QR-Code Feedback",
+          "en": "Feedback QR code"
+        },
+        "purpose": "Den QR-Code zum Feedback-Formular der gerade aktiven Interaktion bildschirmfüllend im Saal zeigen, darüber Frage und Erläuterung",
+        "bare": true,
+        "live_seconds": 10,
+        "reads": [
+          {
+            "entity": "interaktionen",
+            "columns": [
+              "veranstaltung",
+              "frage",
+              "erlaeuterung",
+              "reihenfolge",
+              "aktiv"
+            ],
+            "filter": {
+              "mode": "all",
+              "conditions": [
+                {
+                  "field": "aktiv",
+                  "op": "eq",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        ],
+        "contract": [
+          "Zeigt den QR-Code der Interaktion, die die Übersicht per Klick auf aktiv gesetzt hat; es ist je Veranstaltung genau eine.",
+          "Der QR-Code führt zum Feedback-Formular der aktiven Interaktion und füllt den Bildschirm; Frage und Erläuterung stehen darüber.",
+          "Ohne aktive Interaktion erscheint der Hinweis „Keine Interaktion aktiv“.",
+          "Öffnet sich über den Klick auf Aktivieren in einem eigenen Browsertab."
+        ],
+        "shows_marked": "interaktionen.aktiv=true",
+        "edits": [],
+        "compose": []
+      },
+      {
+        "route": "zusammenfassung",
+        "label": {
+          "de": "Zusammenfassung",
+          "en": "Summary"
+        },
+        "purpose": "Das zusammengeführte Textfeld einer Interaktion bildschirmfüllend zeigen, mit den Teilnehmenden durchgehen, bearbeiten und kopieren",
+        "bare": true,
+        "live_seconds": 0,
+        "reads": [
+          {
+            "entity": "interaktionen",
+            "columns": [
+              "veranstaltung",
+              "frage",
+              "erlaeuterung",
+              "vorprompt",
+              "endprompt",
+              "reihenfolge"
+            ],
+            "filter": {
+              "mode": "all",
+              "conditions": []
+            }
+          },
+          {
+            "entity": "feedbacks",
+            "columns": [
+              "interaktion",
+              "feedback_text",
+              "kuerzel"
+            ],
+            "filter": {
+              "mode": "all",
+              "conditions": []
+            }
+          },
+          {
+            "entity": "zusammenfassungen",
+            "columns": [
+              "interaktion",
+              "zusammenfassung_text",
+              "ki_antwort",
+              "erstellt_am"
+            ],
+            "filter": {
+              "mode": "all",
+              "conditions": []
+            }
+          }
+        ],
+        "contract": [
+          "Öffnet sich per Klick auf Zusammenfassen in einem eigenen Tab für genau die gewählte Interaktion; Frage und Erläuterung stehen darüber.",
+          "Im Feld steht zuerst der Vorprompt, dann alle Feedbacks der Interaktion der Reihe nach je mit Kürzel, zuletzt der Endprompt.",
+          "Ist für die Interaktion schon ein Zusammenfassungstext gespeichert, zeigt die Ansicht diesen statt neu zusammenzuführen; Neu zusammenführen baut ihn aus den aktuellen Feedbacks neu und kann beliebig oft wiederholt werden.",
+          "Das Textfeld ist frei bearbeitbar und speichert selbst; ein Kopieren-Knopf kopiert den ganzen Text mit einem Klick.",
+          "Daneben steht ein Feld für die Antwort der KI, das bei der Zusammenfassung gespeichert wird."
+        ],
+        "shows_marked": "",
+        "edits": [
+          "zusammenfassungen.zusammenfassung_text",
+          "zusammenfassungen.ki_antwort"
+        ],
+        "compose": [
+          {
+            "field": "zusammenfassungen.zusammenfassung_text",
+            "rule": "Vorprompt der Interaktion, dann alle ihre Feedbacks in der Reihenfolge des Eingangs je als Zeile mit Kürzel und Text, zuletzt der Endprompt."
+          }
+        ]
+      }
+    ],
+    "writes": [
+      {
+        "entity": "zusammenfassungen",
+        "fields": [
+          "zusammenfassung_text",
+          "ki_antwort"
+        ],
+        "how": "inline",
+        "rule": "Schreibt in die Zusammenfassung der gewählten Interaktion, die in der Ansicht geöffnet ist."
+      },
+      {
+        "entity": "interaktionen",
+        "fields": [
+          "aktiv"
+        ],
+        "how": "button",
+        "rule": "aktiv markiert genau den Datensatz, den die Ansicht „QR-Code Feedback“ zeigt (Wert true); beim Markieren eines anderen wird der alte frei"
+      }
+    ],
+    "wishes": []
+  }
+}
